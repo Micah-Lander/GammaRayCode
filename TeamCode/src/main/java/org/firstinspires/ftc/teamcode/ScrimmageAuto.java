@@ -57,11 +57,14 @@ public class ScrimmageAuto extends LinearOpMode {
 
         waitForStart();
 
-        //NOTE: Right now this takes ticks, not feet. I need to do the conversion math still.
-        drive(0.2, 1.0, "forward"); // (speed, distance, direction)
-        drive(0.2, 1.0, "backward");
-        drive(0.2, 1.0, "left");
+        drive(0.2, 2.0, "forward"); // (speed, distance, direction)
+        sleep(1000);
+        drive(0.4, 1.0, "backward");
+        sleep(1000);
+        drive(0.6, 4.0, "left");
+        sleep(1000);
         drive(0.2, 1.0, "right");
+        sleep(1000);
         
          //sleep(6000);
         // telemetry.addData("Path", "Complete");
@@ -90,10 +93,7 @@ public class ScrimmageAuto extends LinearOpMode {
         telemetry.addData("Status", "Encoders reset");
         telemetry.update();
 
-        
 
-while ((frontLeftDrive.getCurrentPosition() < targetPositionTicks) && opModeIsActive()) {
-        
         if (direction.equals("forward")){
         int targetPositionTicksWithDirection = targetPositionTicks;
         frontLeftDrive.setTargetPosition(targetPositionTicksWithDirection);
@@ -121,11 +121,6 @@ while ((frontLeftDrive.getCurrentPosition() < targetPositionTicks) && opModeIsAc
         else if (direction.equals("backward")){
         int targetPositionTicksWithDirection = -targetPositionTicks;
         
-        // frontLeftDrive.setDirection(DcMotor.Direction.REVERSE);
-        // frontRightDrive.setDirection(DcMotor.Direction.REVERSE);
-        // backLeftDrive.setDirection(DcMotor.Direction.REVERSE);
-        // backRightDrive.setDirection(DcMotor.Direction.REVERSE);
-        
         frontLeftDrive.setTargetPosition(targetPositionTicksWithDirection);
         frontRightDrive.setTargetPosition(targetPositionTicksWithDirection);
         backLeftDrive.setTargetPosition(targetPositionTicksWithDirection);
@@ -133,7 +128,6 @@ while ((frontLeftDrive.getCurrentPosition() < targetPositionTicks) && opModeIsAc
         telemetry.addData("Status", "Target position set");
         telemetry.update();
         
-        // Tells the motors to go
         frontLeftDrive.setMode(DcMotor.RunMode.RUN_TO_POSITION);
         frontRightDrive.setMode(DcMotor.RunMode.RUN_TO_POSITION);
         backLeftDrive.setMode(DcMotor.RunMode.RUN_TO_POSITION);
@@ -145,9 +139,9 @@ while ((frontLeftDrive.getCurrentPosition() < targetPositionTicks) && opModeIsAc
         frontRightDrive.setPower(speed);
         backLeftDrive.setPower(speed);
         backRightDrive.setPower(speed);
-        telemetry.addData("Status", "Done driving backward");
+        telemetry.addData("Status", "Still trying");
         telemetry.update();
-
+  
         }  else if (direction.equals("left")){
         
         // frontLeftDrive.setDirection(DcMotor.Direction.REVERSE);
@@ -177,13 +171,7 @@ while ((frontLeftDrive.getCurrentPosition() < targetPositionTicks) && opModeIsAc
         telemetry.addData("Status", "Done strafing left");
         telemetry.update();
         }  else if (direction.equals("right")){
-        int targetPositionTicksWithDirection = -targetPositionTicks;
-        
-        // frontLeftDrive.setDirection(DcMotor.Direction.REVERSE);
-        // frontRightDrive.setDirection(DcMotor.Direction.REVERSE);
-        // backLeftDrive.setDirection(DcMotor.Direction.REVERSE);
-        // backRightDrive.setDirection(DcMotor.Direction.REVERSE);
-        
+ 
         frontLeftDrive.setTargetPosition(targetPositionTicks);
         frontRightDrive.setTargetPosition(-targetPositionTicks);
         backLeftDrive.setTargetPosition(-targetPositionTicks);
@@ -207,6 +195,5 @@ while ((frontLeftDrive.getCurrentPosition() < targetPositionTicks) && opModeIsAc
         telemetry.update();
         } 
         
-}
     }   
 }
