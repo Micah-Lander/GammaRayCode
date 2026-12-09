@@ -18,6 +18,10 @@ public class BasicShootAutoWithEncoders extends LinearOpMode {
     private DcMotor backLeftDrive;
     private DcMotor backRightDrive;
 
+    private DcMotor shooterMotor;
+    private DcMotor intakeMotor;
+    private DcMotor transferMotor;
+
     private ElapsedTime runtime = new ElapsedTime();
 
     @Override
@@ -28,6 +32,10 @@ public class BasicShootAutoWithEncoders extends LinearOpMode {
         frontRightDrive = hardwareMap.get(DcMotor.class, "frontRightDrive");
         backLeftDrive   = hardwareMap.get(DcMotor.class, "backLeftDrive");
         backRightDrive  = hardwareMap.get(DcMotor.class, "backRightDrive");
+
+         shooterMotor = hardwareMap.dcMotor.get("shooterMotor"); //port 0 expansion
+        intakeMotor = hardwareMap.dcMotor.get("intakeMotor"); // port 1 expansion
+        transferMotor = hardwareMap.dcMotor.get("transferMotor"); //port 2 expansion
 
         // To drive forward, most robots need the motor on one side to be reversed, because the axles point in opposite directions.
         // When run, this OpMode should start both motors driving forward. So adjust these two lines based on your first test drive.
@@ -56,20 +64,19 @@ public class BasicShootAutoWithEncoders extends LinearOpMode {
         telemetry.update();
 
         waitForStart();
-
-        drive(0.6, 2.0, "forward"); // (speed, distance, direction)
-        sleep(1000);
-        drive(0.5, 3.0, "right");
+        shoot(0.7);
+        sleep(1500);
+        transfer(0.6);
         sleep(3000);
-        //shoot now
-        drive(0.6, 8.0, "left");
-        sleep(1000);
-        drive(0.2, 6.5, "backward");
-        sleep(1000);
+        stopShoot();
+        stopTransfer();
+        drive(0.6, 8.5, "forward");
+         sleep(5000);
+        drive(0.5, 5.0, "left");
+        sleep(5000);
         
-         //sleep(6000);
-        // telemetry.addData("Path", "Complete");
-        // telemetry.update();
+        telemetry.addData("Path", "Complete");
+        telemetry.update();
     }
 
     /*
@@ -80,9 +87,29 @@ public class BasicShootAutoWithEncoders extends LinearOpMode {
      *  2) Move runs out of time
      *  3) Driver stops the OpMode running.
      */
+     public void shoot(double speed){
+        shooterMotor.setPower(speed);
+}
+    public void transfer(double speed){
+        transferMotor.setPower(speed);
+    }
+    
+    public void stopShoot(){
+        shooterMotor.setPower(0.0);
+    }
+    
+    public void stopShooter() {
+        shooterMotor.setPower(0.0);
+    }
+    
+    public void stopTransfer() {
+        transferMotor.setPower(0.0);
+    }
+
+
     public void drive(double speed, double target, String direction) {
         double targetPositionInches = target * 12;
-        double ticksPerRev = 560/2.3; // According to REV docs if we have a 20:1 gear ratio
+        double ticksPerRev = 560/2.25; // According to REV docs if we have a 20:1 gear ratio
         double targetPositionWheelRotations = targetPositionInches / (1.5 * Math.PI);
         int targetPositionTicks = (int) (targetPositionWheelRotations * ticksPerRev);
         
@@ -122,6 +149,11 @@ public class BasicShootAutoWithEncoders extends LinearOpMode {
         else if (direction.equals("backward")){
         int targetPositionTicksWithDirection = -targetPositionTicks;
         
+        // frontLeftDrive.setDirection(DcMotor.Direction.REVERSE);
+        // frontRightDrive.setDirection(DcMotor.Direction.REVERSE);
+        // backLeftDrive.setDirection(DcMotor.Direction.REVERSE);
+        // backRightDrive.setDirection(DcMotor.Direction.REVERSE);
+        
         frontLeftDrive.setTargetPosition(targetPositionTicksWithDirection);
         frontRightDrive.setTargetPosition(targetPositionTicksWithDirection);
         backLeftDrive.setTargetPosition(targetPositionTicksWithDirection);
@@ -129,6 +161,8 @@ public class BasicShootAutoWithEncoders extends LinearOpMode {
         telemetry.addData("Status", "Target position set");
         telemetry.update();
         
+        //if (!(frontRightDrive.getCurrentPosition() > targetPositionTicksWithDirection - 3) || !(frontRightDrive.getCurrentPosition() < targetPositionTicksWithDirection + 3)){
+        // Tells the motors to go
         frontLeftDrive.setMode(DcMotor.RunMode.RUN_TO_POSITION);
         frontRightDrive.setMode(DcMotor.RunMode.RUN_TO_POSITION);
         backLeftDrive.setMode(DcMotor.RunMode.RUN_TO_POSITION);
@@ -142,7 +176,32 @@ public class BasicShootAutoWithEncoders extends LinearOpMode {
         backRightDrive.setPower(speed);
         telemetry.addData("Status", "Still trying");
         telemetry.update();
-  
+       // } else{
+        // Resets the encoder positions to make sure the target position is accurate
+        // frontLeftDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        // frontRightDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        // backLeftDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        // backRightDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        // telemetry.addData("Status", "Encoders reset");
+        // telemetry.update();
+        
+        // frontLeftDrive.setTargetPosition(0);
+        // frontRightDrive.setTargetPosition(0);
+        // backLeftDrive.setTargetPosition(0);
+        // backRightDrive.setTargetPosition(0);
+        // telemetry.addData("Status", "Target position set to 0");
+        // telemetry.update();
+        
+        // frontLeftDrive.setPower(0.0);
+        // frontRightDrive.setPower(0.0);
+        // backLeftDrive.setPower(0.0);
+        // backRightDrive.setPower(0.0);
+        // telemetry.addData("Status", "Done driving backward");
+        // telemetry.update();
+     //   }
+
+        
+
         }  else if (direction.equals("left")){
         
         // frontLeftDrive.setDirection(DcMotor.Direction.REVERSE);
@@ -172,7 +231,12 @@ public class BasicShootAutoWithEncoders extends LinearOpMode {
         telemetry.addData("Status", "Done strafing left");
         telemetry.update();
         }  else if (direction.equals("right")){
- 
+        
+        // frontLeftDrive.setDirection(DcMotor.Direction.REVERSE);
+        // frontRightDrive.setDirection(DcMotor.Direction.REVERSE);
+        // backLeftDrive.setDirection(DcMotor.Direction.REVERSE);
+        // backRightDrive.setDirection(DcMotor.Direction.REVERSE);
+        
         frontLeftDrive.setTargetPosition(targetPositionTicks);
         frontRightDrive.setTargetPosition(-targetPositionTicks);
         backLeftDrive.setTargetPosition(-targetPositionTicks);

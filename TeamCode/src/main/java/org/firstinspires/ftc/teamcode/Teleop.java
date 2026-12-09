@@ -26,12 +26,14 @@ public class Teleop extends LinearOpMode {
      //Define mechanism motors
     private DcMotor shooterMotor;
     private DcMotor intakeMotor;
+    private DcMotor transferMotor;
 
     private Gamepad driverController;
     private Gamepad operatorController;
 
      private double shooterPower;
     private double intakePower;
+     private double transferPower;
 
     @Override
     public void runOpMode() {
@@ -50,10 +52,13 @@ public class Teleop extends LinearOpMode {
 
         shooterMotor = hardwareMap.dcMotor.get("shooterMotor"); //port 0 expansion
         intakeMotor = hardwareMap.dcMotor.get("intakeMotor"); // port 1 expansion
+        transferMotor = hardwareMap.dcMotor.get("transferMotor"); // port 2 expansion
+
 
         //If the robot drives backwards, reverse the left side motors instead
         frontRightDrive.setDirection(DcMotor.Direction.REVERSE);
         backRightDrive.setDirection(DcMotor.Direction.REVERSE);
+      //  shooterMotor.setDirection(DcMotor.Direction.REVERSE);
 
 
         // We're using encoders... right??
@@ -65,6 +70,7 @@ public class Teleop extends LinearOpMode {
 
         shooterMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         intakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+         transferMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
         //Telemetry prints status updates and sensor data to the driver hub
         telemetry.addData("Status", "Initialized");
@@ -79,28 +85,54 @@ public class Teleop extends LinearOpMode {
             telemetry.addData("ID", driver_id);
             driverController = gamepad1;
             operatorController = gamepad2;
-            driveRobot(driverController.left_stick_y, driverController.left_stick_x, driverController.right_stick_x);
+            driveRobot(-driverController.left_stick_y, driverController.left_stick_x, driverController.right_stick_x);
            
             //Shooter is set to use the right trigger right now
             if(operatorController.right_trigger > 0.05){
-                shooterPower = 0.6;
+                if (operatorController.right_trigger < 0.5){
+                    shooterPower = 0.5;
+                } else if (operatorController.right_trigger > 0.5){
+                    shooterPower = 0.65;
+                }
                 setShooterPower(shooterPower);
-            } else{
+            } 
+            else if (operatorController.left_trigger > 0.05){
+                shooterPower = -0.4;
+                setShooterPower(shooterPower);
+            }
+            else{
                 shooterPower = 0.0;
                 setShooterPower(shooterPower);
             }
 
             //Intake is set to use button b right now
             if (operatorController.b){
-                intakePower = 0.6;
+                intakePower = 0.5;
                 intakeMotor.setPower(intakePower);
-            } else{
+            } else if (operatorController.x){
+                intakePower = -0.5;
+                intakeMotor.setPower(intakePower);
+            }
+                else{
                 intakePower = 0.0;
                 intakeMotor.setPower(intakePower);
             }
+            
+             //Transfer is set to use button y right now
+            if (operatorController.y){
+                transferPower = 0.9;
+                transferMotor.setPower(transferPower);
+            } else if (operatorController.a){
+                //Transfer reverse is set to use button a right now
+                transferPower = -0.9;
+                transferMotor.setPower(transferPower);
+            } else{
+                transferPower = 0.0;
+                transferMotor.setPower(transferPower);
+            }          
+
 
            telemetry.update();
-           
         }
     }
 
@@ -127,7 +159,7 @@ public class Teleop extends LinearOpMode {
         shooterMotor.setPower(power);
     }
 
-    // public void setIntakePower(double power) {
-    //     intakeMotor.setPower(power);
-    // }
+    public void setIntakePower(double power) {
+        intakeMotor.setPower(power);
+    }
 }
